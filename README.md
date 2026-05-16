@@ -4,7 +4,7 @@ Polyphony translator for the Elektron Machinedrum. Route MIDI input through para
 
 ## Live demo
 
-[https://polymd.github.io/](https://polymd.github.io/)
+[https://poly-md.github.io/](https://poly-md.github.io/)
 
 ## Requirements
 

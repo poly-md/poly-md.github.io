@@ -81,7 +81,7 @@ export function mountUi(root: HTMLElement): void {
       <h2>PolyMD <span class="version">v0.1</span></h2>
       <p>Polyphony translator for the Elektron Machinedrum.</p>
       <p>Pick MIDI input/output, enable tracks, load a preset, play.</p>
-      <p>Source: <a href="https://github.com/polymd/polymd.github.io" target="_blank" rel="noopener noreferrer">github.com/polymd/polymd.github.io</a></p>
+      <p>Source: <a href="https://github.com/poly-md/poly-md.github.io" target="_blank" rel="noopener noreferrer">github.com/poly-md/poly-md.github.io</a></p>
       <p class="license">MIT License</p>
       <form method="dialog"><button>Close</button></form>
     </dialog>
