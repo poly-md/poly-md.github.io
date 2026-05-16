@@ -16,11 +16,15 @@ import {
 import { type PresetMap, loadPresets, savePresets } from '../state/presets'
 import type { TrackConfig } from '../state/track-config'
 import { createTrackRow, updateTrackRow } from './track-row'
-import { MidiLogView } from './midi-log'
+// MidiLogView is intentionally not imported — the MIDI Monitor UI is hidden for now,
+// but the module is preserved at src/ui/midi-log.ts for future re-introduction.
 
 export function mountUi(root: HTMLElement): void {
   root.innerHTML = `
-    <h1>Machinedrum MIDI Translator</h1>
+    <header class="app-header">
+      <h1>PolyMD</h1>
+      <p class="subtitle">Polyphony translator for the Elektron Machinedrum</p>
+    </header>
     <div id="boot">
       <button id="enable">Enable MIDI</button>
       <div id="bootError"></div>
@@ -51,6 +55,7 @@ export function mountUi(root: HTMLElement): void {
         <button id="presetSaveAs" title="Save the current configuration as a new preset">Save As…</button>
         <button id="presetDelete" title="Delete the selected preset">Delete</button>
         <button id="panic" class="panic">Panic</button>
+        <button id="aboutBtn" class="about-btn" title="About PolyMD">About</button>
       </div>
       <div id="deviceWarn"></div>
       <table>
@@ -71,21 +76,15 @@ export function mountUi(root: HTMLElement): void {
         <tbody id="tbody"></tbody>
       </table>
       <div class="status-line" id="log"></div>
-      <div class="midi-log-bar">
-        <span class="midi-log-title">MIDI Monitor</span>
-        <button id="logClear" class="log-clear">Clear</button>
-      </div>
-      <div class="midi-log-container">
-        <div class="midi-log-panel">
-          <div class="midi-log-header">Incoming (from input)</div>
-          <pre class="midi-log" id="logIn"></pre>
-        </div>
-        <div class="midi-log-panel">
-          <div class="midi-log-header">Outgoing (to Machinedrum)</div>
-          <pre class="midi-log" id="logOut"></pre>
-        </div>
-      </div>
     </div>
+    <dialog id="aboutDialog" class="about">
+      <h2>PolyMD <span class="version">v0.1</span></h2>
+      <p>Polyphony translator for the Elektron Machinedrum.</p>
+      <p>Pick MIDI input/output, enable tracks, load a preset, play.</p>
+      <p>Source: <a href="https://github.com/polymd/polymd.github.io" target="_blank" rel="noopener noreferrer">github.com/polymd/polymd.github.io</a></p>
+      <p class="license">MIT License</p>
+      <form method="dialog"><button>Close</button></form>
+    </dialog>
   `
 
   const enableBtn = root.querySelector<HTMLButtonElement>('#enable')!
@@ -98,21 +97,14 @@ export function mountUi(root: HTMLElement): void {
   const outputSel = root.querySelector<HTMLSelectElement>('#output')!
   const tbody = root.querySelector<HTMLTableSectionElement>('#tbody')!
   const panicBtn = root.querySelector<HTMLButtonElement>('#panic')!
+  const aboutBtn = root.querySelector<HTMLButtonElement>('#aboutBtn')!
+  const aboutDialog = root.querySelector<HTMLDialogElement>('#aboutDialog')!
   const presetSel = root.querySelector<HTMLSelectElement>('#preset')!
   const presetSaveBtn = root.querySelector<HTMLButtonElement>('#presetSave')!
   const presetSaveAsBtn = root.querySelector<HTMLButtonElement>('#presetSaveAs')!
   const presetDeleteBtn = root.querySelector<HTMLButtonElement>('#presetDelete')!
   const deviceWarn = root.querySelector<HTMLDivElement>('#deviceWarn')!
   const log = root.querySelector<HTMLDivElement>('#log')!
-  const logInEl = root.querySelector<HTMLPreElement>('#logIn')!
-  const logOutEl = root.querySelector<HTMLPreElement>('#logOut')!
-  const logClearBtn = root.querySelector<HTMLButtonElement>('#logClear')!
-  const logIn = new MidiLogView(logInEl)
-  const logOut = new MidiLogView(logOutEl)
-  logClearBtn.addEventListener('click', () => {
-    logIn.clear()
-    logOut.clear()
-  })
 
   if (!MidiIO.isSupported()) {
     enableBtn.disabled = true
@@ -295,7 +287,6 @@ export function mountUi(root: HTMLElement): void {
       return
     }
     io.onMessage((bytes) => {
-      logIn.push(bytes)
       // Pass realtime (clock/start/continue/stop) straight through to the MD.
       if (bytes.length >= 1 && isRealtimeByte(bytes[0]!)) {
         io.sendRealtime(bytes[0]!)
@@ -304,7 +295,6 @@ export function mountUi(root: HTMLElement): void {
       router.onMidiMessage(bytes)
       renderAllRows()
     })
-    io.onOutgoing((bytes) => logOut.push(bytes))
     io.onDeviceChange(refreshDevices)
     refreshDevices()
 
@@ -435,6 +425,7 @@ export function mountUi(root: HTMLElement): void {
     updateDeviceWarning()
   })
   panicBtn.addEventListener('click', panic)
+  aboutBtn.addEventListener('click', () => aboutDialog.showModal())
 
   presetSel.addEventListener('change', () => {
     const name = presetSel.value
