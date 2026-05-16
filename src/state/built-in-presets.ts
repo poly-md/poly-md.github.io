@@ -5,11 +5,7 @@ import { defaultTrackConfigs } from './track-config'
 // preset key yet). User edits replace this map — built-ins do NOT reappear after
 // the user explicitly saves or deletes.
 
-const init = (): TrackConfig[] => {
-  const t = defaultTrackConfigs()
-  t[0]!.retrigger = true
-  return t
-}
+const init = (): TrackConfig[] => defaultTrackConfigs()
 
 // N enabled mono tracks, sustain on, no polygroup — independent voices on consecutive tracks.
 const mono = (count: number): TrackConfig[] => {
