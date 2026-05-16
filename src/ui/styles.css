@@ -109,6 +109,7 @@ button:hover { border-color: var(--accent); }
   z-index: 10;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
 }
+.save-options[hidden] { display: none; }
 .save-options button { white-space: nowrap; text-align: left; }
 
 #enable {
