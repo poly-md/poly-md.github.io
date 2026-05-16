@@ -93,7 +93,23 @@ button {
   font: inherit;
 }
 button:hover { border-color: var(--accent); }
-button.panic { color: var(--danger); border-color: var(--danger); }
+
+.save-menu { position: relative; display: inline-block; }
+.save-options {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 4px;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  z-index: 10;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+}
+.save-options button { white-space: nowrap; text-align: left; }
 
 #enable {
   background: var(--accent);

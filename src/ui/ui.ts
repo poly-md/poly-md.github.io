@@ -34,6 +34,9 @@ export function mountUi(root: HTMLElement): void {
         <label>Input
           <select id="input"></select>
         </label>
+        <label>Output
+          <select id="output"></select>
+        </label>
         <label>Channel
           <select id="inputChannel" title="MIDI channel the translator listens on"></select>
         </label>
@@ -45,16 +48,17 @@ export function mountUi(root: HTMLElement): void {
           <input type="checkbox" id="unisonUnused" />
           Unison
         </label>
-        <label>Output
-          <select id="output"></select>
-        </label>
         <label>Preset
           <select id="preset"></select>
         </label>
-        <button id="presetSave" title="Overwrite the selected preset with the current configuration">Save</button>
-        <button id="presetSaveAs" title="Save the current configuration as a new preset">Save As…</button>
+        <div class="save-menu">
+          <button id="saveToggle" type="button" title="Save the current configuration as a preset">Save ▾</button>
+          <div id="saveOptions" class="save-options" hidden>
+            <button id="presetSave" title="Overwrite the selected preset with the current configuration">Save</button>
+            <button id="presetSaveAs" title="Save the current configuration as a new preset">Save As…</button>
+          </div>
+        </div>
         <button id="presetDelete" title="Delete the selected preset">Delete</button>
-        <button id="panic" class="panic">Panic</button>
         <button id="aboutBtn" class="about-btn" title="About PolyMD">About</button>
       </div>
       <div id="deviceWarn"></div>
@@ -96,7 +100,8 @@ export function mountUi(root: HTMLElement): void {
   const unisonUnusedChk = root.querySelector<HTMLInputElement>('#unisonUnused')!
   const outputSel = root.querySelector<HTMLSelectElement>('#output')!
   const tbody = root.querySelector<HTMLTableSectionElement>('#tbody')!
-  const panicBtn = root.querySelector<HTMLButtonElement>('#panic')!
+  const saveToggle = root.querySelector<HTMLButtonElement>('#saveToggle')!
+  const saveOptions = root.querySelector<HTMLDivElement>('#saveOptions')!
   const aboutBtn = root.querySelector<HTMLButtonElement>('#aboutBtn')!
   const aboutDialog = root.querySelector<HTMLDialogElement>('#aboutDialog')!
   const presetSel = root.querySelector<HTMLSelectElement>('#preset')!
@@ -424,8 +429,22 @@ export function mountUi(root: HTMLElement): void {
     persist()
     updateDeviceWarning()
   })
-  panicBtn.addEventListener('click', panic)
   aboutBtn.addEventListener('click', () => aboutDialog.showModal())
+
+  const closeSaveMenu = (): void => { saveOptions.hidden = true }
+  saveToggle.addEventListener('click', (e) => {
+    e.stopPropagation()
+    saveOptions.hidden = !saveOptions.hidden
+  })
+  // Click on a Save / Save As… button runs its own handler and then collapses the menu.
+  saveOptions.addEventListener('click', closeSaveMenu)
+  // Click anywhere outside the menu closes it.
+  document.addEventListener('click', (e) => {
+    if (saveOptions.hidden) return
+    const t = e.target as Node
+    if (saveToggle.contains(t) || saveOptions.contains(t)) return
+    closeSaveMenu()
+  })
 
   presetSel.addEventListener('change', () => {
     const name = presetSel.value
